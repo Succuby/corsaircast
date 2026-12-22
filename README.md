@@ -1,28 +1,35 @@
 # CorsairCast
 
-Live TV for your own ship: browse public channels on a Windows PC, share them over your home Wi-Fi, and use an Android phone as the remote.
+Live TV for your own ship: browse and watch public channels on a Windows PC or an Android phone. Sharing over home Wi-Fi and using the phone as a remote are planned.
 
-> **Status: early release.** The Windows app works. The Android app and Wi-Fi sharing come next.
+> **Status: early release.** The Windows and Android apps work. Wi-Fi sharing and the phone remote come next.
 
 ## Download
 
-**[CorsairCast-Setup.exe](https://github.com/Succuby/corsaircast/releases/latest)** for Windows 10 and 11, 35 MB, no admin needed.
+- **[CorsairCast-Setup.exe](https://github.com/Succuby/corsaircast/releases/tag/v0.1.0)** for Windows 10 and 11, 35 MB, no admin needed.
+- **[CorsairCast.apk](https://github.com/Succuby/corsaircast/releases/tag/android-v0.1.0)** for Android 10 and newer, 1.6 MB.
 
-The installer is not code-signed, so Windows may warn about an unknown publisher. Compare the SHA-256 on the release page with your file before you run it.
+The Windows installer is not code-signed, so Windows may warn about an unknown publisher. Compare the SHA-256 on the release page with your file before you run it.
 
-## What works today (Windows)
+## What works today
 
 - **Only channels that answer.** CorsairCast fetches a real piece of video from every stream in the background and hides the dead ones.
 - **Every language, your pick.** The language selector trims everything to the languages you choose, and checks those channels first.
 - **Browse by genre.** News, films, drama, sci-fi, sport, documentaries, kids and more, plus favourites and recently watched.
 - **Search and filter** by name, country, language and picture quality.
 - **Spare streams.** If a stream fails, the next one for that channel is tried automatically.
-- **Private.** No account and no telemetry. Your choices stay on your PC.
+- **Private.** No account and no telemetry. Your choices stay on your device.
+
+### On Android
+
+- Channels are checked only while the app is open. Checking the whole list downloads about 0.6 GB, so it pauses on mobile data unless you allow it. Pick your languages to check those channels first.
+- The phone's Back button, volume keys and full screen work as you would expect.
+- It has been tested on an Android 16 emulator, not yet on many real phones. Please open an issue if something is off on yours.
 
 ## What comes next
 
-1. **The Fleet:** share to phones, tablets and browsers on the same Wi-Fi with a link or QR code and a PIN, and use an Android phone as the remote
-2. **Open Seas:** Android playback and hosting, programme guide, profiles, custom sources
+1. **The Fleet:** share to phones, tablets and browsers on the same Wi-Fi with a link or QR code and a PIN, and use the Android app as the remote
+2. **Open Seas:** hosting from Android, programme guide, profiles, custom sources
 
 The full requirements are in [PRD.md](PRD.md).
 
@@ -33,7 +40,9 @@ You need Node.js 22, Rust (MSVC) and Windows 10 or 11.
 1. Download an LGPL `mpv-dev` build ([THIRD-PARTY.md](THIRD-PARTY.md) names the one we use) and put its `libmpv-2.dll` in `desktop/src-tauri/vendor/`.
 2. In `desktop/`, run `npm install`, then `npm run tauri build`.
 
-The tests run with `cargo test` in `desktop/src-tauri/`, after one `npm run build`.
+For Android you need the Android SDK (platform 36) and Java 17 or newer. Run `npm run build` in `desktop/`, then `gradlew :app:assembleDebug` in `android/`.
+
+The tests run with `cargo test` in `desktop/src-tauri/`, after one `npm run build`, and with `gradlew :app:testDebugUnitTest` in `android/`.
 
 ## Where the channels come from
 

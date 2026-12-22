@@ -1,5 +1,5 @@
-import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ANDROID, invoke, listen } from "./bridge";
 import type { Item, PlayerStatus } from "./data";
 
 /** How long a stream may stay silent before the next one is tried. */
@@ -62,6 +62,10 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
       started = moved = performance.now();
       return true;
     }
+    // Android stops the video while the app is hidden, so start the stall clock again.
+    const back = () => { if (!document.hidden) { started = moved = performance.now(); last = null; } };
+    document.addEventListener("visibilitychange", back);
+
     async function poll() {
       if (over) return;
       try {
@@ -83,6 +87,8 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
           last = s.position;
         }
         const still = now - moved;
+        // An hour of good picture earns a stream its fresh tries back.
+        if (seen && now - started > 36e5) { started = now; dropped = 0; }
         const ended = s.idle && now - started > 1500;
         if (ended || still > (seen ? STALL_MS : TUNE_MS)) {
           // A stream that did play and then dropped gets one fresh try.
@@ -95,7 +101,7 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
     }
     setError("");
     tune().then((ok) => { if (ok) poll(); }, (e) => { if (!over) { setError(String(e)); setPhase("lost"); } });
-    return () => { over = true; clearTimeout(next); };
+    return () => { over = true; clearTimeout(next); document.removeEventListener("visibilitychange", back); };
   }, [item.key, retry]);
 
   const fullscreen = useCallback((on: boolean) => { setFull(on); invoke("set_fullscreen", { on }); }, []);
@@ -128,9 +134,17 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
     return () => document.removeEventListener("keydown", key);
   }, [full, muted, volume, wake, fullscreen, mute, onVolume, onClose]);
 
+  useEffect(() => listen("back", () => { if (full) fullscreen(false); else onClose(); }), [full, fullscreen, onClose]);
+
   const status = { tuning: ["slow", spare ? `Trying another stream (${spare + 1})` : "Tuning in"], live: ["live", "Live"], buffering: ["slow", "Buffering"], lost: ["off", "Offline"] }[phase];
   return (
-    <div className={`player ${picture ? "" : "blank"} ${quiet && picture ? "quiet" : ""}`} onMouseMove={wake} onFocus={wake}
+    <div className={`player ${picture ? "" : "blank"} ${quiet && picture ? "quiet" : ""}`} onFocus={wake}
+      onPointerMove={(e) => { if (e.pointerType === "mouse") wake(); }}
+      onClick={(e) => {
+        const touch = (e.nativeEvent as PointerEvent).pointerType === "touch";
+        const control = (e.target as HTMLElement).closest("button, input, section");
+        if (touch && picture && !quiet && !control) setQuiet(true); else wake();
+      }}
       onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest("button, input")) fullscreen(!full); }}>
       <header><button ref={back} type="button" onClick={onClose}>Back to channels</button></header>
       {phase === "lost" && (
@@ -149,9 +163,10 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
         <h1>{item.name}</h1>
         <div className="controls">
           <button type="button" aria-pressed={muted} onClick={() => mute(!muted)}>{muted ? "Unmute" : "Mute"}</button>
-          <label>Volume
+          {/* Phones have volume keys. */}
+          {!ANDROID && <label>Volume
             <input type="range" min="0" max="100" value={volume} onChange={(e) => onVolume(Number(e.target.value))} />
-          </label>
+          </label>}
           <button type="button" aria-pressed={item.favourite} onClick={() => onFavourite(item)}>
             {item.favourite ? "Remove from favourites" : "Add to favourites"}
           </button>

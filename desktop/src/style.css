@@ -115,7 +115,7 @@ button.brand { background: none; border-color: transparent; padding-left: 0; }
 .player.blank { background: var(--bg); }
 .player.quiet { cursor: none; }
 .player > header, .player > footer { padding: 20px 28px; transition: opacity .25s; }
-.player.quiet > header, .player.quiet > footer { opacity: 0; }
+.player.quiet > header, .player.quiet > footer { opacity: 0; pointer-events: none; }
 .player > header { padding-bottom: 50px; background: linear-gradient(rgb(7 13 28 / .85), rgb(7 13 28 / 0)); }
 .player > footer { padding-top: 90px; background: linear-gradient(rgb(7 13 28 / 0), rgb(7 13 28 / .8) 45%, rgb(7 13 28 / .95)); }
 .player h1 { font-size: 34px; margin: 2px 0 16px; }
@@ -132,4 +132,37 @@ button.brand { background: none; border-color: transparent; padding-left: 0; }
   .hero h1 { font-size: 30px; }
   .hero .logo { flex-basis: 170px; height: 110px; }
 }
+@media (hover: none) {
+  .fav { opacity: 1; width: 40px; height: 40px; }
+  .arrows { display: none; }
+}
+@media (max-width: 640px) {
+  .top { padding: 10px 14px; gap: 8px; }
+  .top input[type="search"] { order: 1; flex: 1 0 100%; }
+  .top select { order: 2; flex: 1; min-width: 0; max-width: none; }
+  .languages { margin-left: auto; }
+  .popover { width: min(300px, calc(100vw - 28px)); }
+  .browse main { padding: 0 14px 28px; }
+  .check label { margin-left: 0; }
+  .hero { padding: 20px; gap: 16px; margin-bottom: 20px; }
+  .hero h1 { font-size: 24px; }
+  .hero button { margin: 0 8px 8px 0; }
+  .hero .logo { flex-basis: 96px; height: 80px; padding: 8px; }
+  .strip { gap: 10px; }
+  .card { flex-basis: 158px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+  .logo { height: 88px; }
+  .player > header, .player > footer { padding-left: 16px; padding-right: 16px; }
+  .player h1 { font-size: 24px; margin-bottom: 12px; }
+  .controls { gap: 8px; }
+  .lost { margin: 0 14px; padding: 20px; }
+}
+/* Room for the status bar, camera cutout and gesture bar on phones. */
+.android { -webkit-tap-highlight-color: transparent; }
+.android .browse { padding: 0 var(--right, 0) 0 var(--left, 0); }
+.android .top { padding-top: calc(10px + var(--top, 0px)); }
+.android .browse main { padding-bottom: calc(28px + var(--bottom, 0px)); }
+.android .welcome { padding-top: calc(28px + var(--top, 0px)); }
+.android .player > header { padding-top: calc(16px + var(--top, 0px)); padding-left: calc(16px + var(--left, 0px)); }
+.android .player > footer { padding-bottom: calc(16px + var(--bottom, 0px)); padding-left: calc(16px + var(--left, 0px)); padding-right: calc(16px + var(--right, 0px)); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }

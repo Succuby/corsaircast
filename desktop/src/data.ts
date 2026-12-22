@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke } from "./bridge";
 
 export const DEAD = 1;
 export const UNCHECKED = 2;
@@ -25,8 +25,10 @@ export interface Loaded {
   chosen: string[];
   volume: number;
   offline: boolean;
+  /** Android on mobile data: checking waits for the owner's OK. */
+  metered?: boolean;
 }
-export interface StatusUpdate { changed: [string, number][]; offline: boolean }
+export interface StatusUpdate { changed: [string, number][]; offline: boolean; metered?: boolean }
 export interface PlayerStatus { idle: boolean; position: number | null; height: number | null }
 
 export const GENRES: [id: string, label: string][] = [

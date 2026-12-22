@@ -1,6 +1,5 @@
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { invoke, listen } from "./bridge";
 import { Grid, Logo, Row, StatusText } from "./Channels";
 import { GENRES, isLive, type Item, load, type Loaded, type StatusUpdate, UNCHECKED } from "./data";
 import Languages from "./Languages";
@@ -24,11 +23,11 @@ export default function App() {
   const reload = useCallback(() => load().then(setData, (e) => setError(String(e))), []);
   useEffect(() => {
     const off = [
-      listen<string | null>("catalog", (e) => {
-        setError(e.payload ?? "");
-        if (!e.payload) reload();
+      listen<string | null>("catalog", (problem) => {
+        setError(problem ?? "");
+        if (!problem) reload();
       }),
-      listen<StatusUpdate>("status", ({ payload: p }) => setData((d) => {
+      listen<StatusUpdate>("status", (p) => setData((d) => {
         if (!d) return d;
         const changed = new Map(p.changed);
         const items = !changed.size ? d.items : d.items.map((i) => {
@@ -36,11 +35,11 @@ export default function App() {
           if (status === undefined || status === i.status) return i;
           return { ...i, status, order: isLive(i) ? i.order : counter.current++ };
         });
-        return { ...d, items, offline: p.offline };
+        return { ...d, items, offline: p.offline, metered: p.metered };
       })),
     ];
     reload();
-    return () => { off.forEach((o) => o.then((f) => f())); };
+    return () => { off.forEach((stop) => stop()); };
   }, [reload]);
 
   const edit = useCallback((key: string, change: Partial<Item>) =>
@@ -104,6 +103,13 @@ export default function App() {
 
   useEffect(() => { main.current?.scrollTo(0, 0); }, [filtering, genre]);
 
+  const clear = () => { setQuery(""); setCountry(""); setQuality(0); setGenre(""); };
+  // Android's back button. The player handles it itself while it is open.
+  useEffect(() => listen("back", () => {
+    if (playing) return;
+    if (filtering) clear(); else invoke("leave");
+  }), [playing, filtering]);
+
   if (!data || !data.items.length) {
     return (
       <div className="welcome">
@@ -122,7 +128,6 @@ export default function App() {
   const checked = inLanguage.filter((i) => i.status !== UNCHECKED).length;
   const live = inLanguage.filter(isLive).length;
   const list = { countries: data.countries, onPlay: play, onFavourite: favourite };
-  const clear = () => { setQuery(""); setCountry(""); setQuality(0); setGenre(""); };
   const label = GENRES.find(([g]) => g === genre)?.[1];
 
   return (
@@ -145,8 +150,10 @@ export default function App() {
         <main ref={main}>
           <div className="check">
             <p role="status">{data.offline ? "No internet connection. Checking is paused."
+              : data.metered && checked < total ? `You are on mobile data, so checking is paused. ${live.toLocaleString()} live channels known.`
               : checked < total ? `${live.toLocaleString()} live so far. Checked ${checked.toLocaleString()} of ${total.toLocaleString()} channels.`
               : `${live.toLocaleString()} live channels. All ${total.toLocaleString()} checked.`}</p>
+            {data.metered && checked < total && <button type="button" onClick={() => invoke("allow_mobile_data")}>Check on mobile data</button>}
             {checked < total && <progress max={total} value={checked} aria-label="Channels checked" />}
             <label><input type="checkbox" checked={unchecked} onChange={(e) => setUnchecked(e.target.checked)} /> Show channels not checked yet</label>
           </div>
@@ -175,7 +182,7 @@ export default function App() {
                   <Logo key={hero.key} item={hero} />
                 </section>
               )}
-              {!hero && <p className="empty">{checked < total ? "Looking for live channels. The first ones appear in a few seconds." : "No live channels in the languages you chose."}</p>}
+              {!hero && <p className="empty">{checked < total ? data.metered ? "Connect to Wi-Fi to find live channels, or allow checking on mobile data above." : "Looking for live channels. The first ones appear in a few seconds." : "No live channels in the languages you chose."}</p>}
               {favourites.length > 0 && <Row title="Favourites" items={favourites} {...list} />}
               {recent.length > 0 && <Row title="Watched recently" items={recent} {...list} />}
               {GENRES.map(([g, name]) => rows.has(g) && <Row key={g} title={name} items={rows.get(g)!} onAll={() => setGenre(g)} {...list} />)}

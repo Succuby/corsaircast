@@ -1,0 +1,6 @@
+.gradle/
+build/
+local.properties
+.kotlin/
+# copied from desktop/dist by the build
+app/src/main/assets/
