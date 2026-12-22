@@ -2,7 +2,7 @@
 
 Live TV for your own ship: browse public channels on a Windows PC, share them over your home Wi-Fi, and use an Android phone as the remote.
 
-> **Status: in planning.** There is no app to download yet. This repo holds the product plan, and code will land here as it is built.
+> **Status: in development.** There is no app to download yet. The video test in [spikes/m0-video](spikes/m0-video) works, and the first real version is being built.
 
 ## What it will do
 

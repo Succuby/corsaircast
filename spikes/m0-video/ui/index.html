@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CorsairCast video test</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="stage">
+    <section id="message" role="status" hidden>
+      <p id="message-title"></p>
+      <p id="message-text"></p>
+    </section>
+
+    <div id="chrome">
+      <header>
+        <p class="brand">CorsairCast</p>
+        <label class="lang">Language
+          <select id="language"></select>
+        </label>
+      </header>
+
+      <footer>
+        <div class="now">
+          <p id="state" class="state"></p>
+          <h1 id="title">Pick a channel</h1>
+          <p id="stats"></p>
+        </div>
+
+        <nav id="channels" aria-label="Channels"></nav>
+
+        <div class="controls">
+          <button id="mute" type="button" aria-pressed="false">Mute</button>
+          <label class="volume">Volume
+            <input id="volume" type="range" min="0" max="100" value="60" />
+          </label>
+          <button id="fullscreen" type="button">Full screen</button>
+        </div>
+      </footer>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

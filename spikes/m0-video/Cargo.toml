@@ -1,0 +1,18 @@
+[package]
+name = "corsaircast-m0"
+version = "0.0.1"
+description = "CorsairCast M0: mpv video under a transparent web UI"
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# custom-protocol serves ui/ from inside the exe, so no dev server is needed
+tauri = { version = "2", features = ["custom-protocol"] }
+serde = { version = "1", features = ["derive"] }
+libloading = "0.8"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+
+[workspace]
