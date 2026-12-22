@@ -1,0 +1,13 @@
+node_modules/
+target/
+dist/
+build/
+.gradle/
+.idea/
+local.properties
+*.keystore
+*.jks
+*.exe
+*.apk
+*.log
+.env
