@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CorsairCast",
+  "version": "0.1.0",
+  "identifier": "quest.bootybay.corsaircast",
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Se.To. aka Succuby",
+    "copyright": "MIT License",
+    "icon": ["icons/icon.ico"],
+    "resources": {
+      "vendor/libmpv-2.dll": "libmpv-2.dll",
+      "../../THIRD-PARTY.md": "THIRD-PARTY.md"
+    },
+    "windows": { "nsis": { "installMode": "currentUser" } }
+  }
+}
