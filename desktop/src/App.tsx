@@ -4,7 +4,7 @@ import { Grid, Logo, Row, StatusText } from "./Channels";
 import { APP_ONLY, GENRES, isLive, type Item, load, type Loaded, type StatusUpdate, UNCHECKED, DEAD } from "./data";
 import Languages from "./Languages";
 import Player from "./Player";
-import { Apps, Bay } from "./Site";
+import { Apps, Bay, Zoom } from "./Site";
 
 const byOrder = (a: Item, b: Item) => a.order - b.order;
 
@@ -102,7 +102,7 @@ export default function App() {
     return pick;
   }, [visible]);
 
-  useEffect(() => { main.current?.scrollTo(0, 0); }, [filtering, genre]);
+  useEffect(() => { main.current?.scrollTo(0, 0); main.current?.parentElement?.scrollTo(0, 0); }, [filtering, genre]);
 
   const clear = () => { setQuery(""); setCountry(""); setQuality(0); setGenre(""); };
   // Android's back button. The player handles it itself while it is open.
@@ -150,6 +150,7 @@ export default function App() {
         <header className="top">
           <button type="button" className="brand" onClick={clear}>CorsairCast</button>
           {WEB && <Bay />}
+          {WEB && <Zoom />}
           <input type="search" placeholder="Search channels, countries, languages" aria-label="Search channels"
             value={query} onChange={(e) => setQuery(e.target.value)} />
           <Languages names={data.languages} counts={counts} chosen={data.chosen} onChange={choose} />
