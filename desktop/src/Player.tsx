@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ANDROID, invoke, listen, WEB } from "./bridge";
 import { APP_ONLY, type Item, type PlayerStatus } from "./data";
-import { Apps } from "./Site";
+import { Apps, Picture } from "./Site";
 
 /** How long a stream may stay silent before the next one is tried. */
 const TUNE_MS = 15000;
@@ -124,7 +124,7 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       wake();
-      const slider = (e.target as HTMLElement).tagName === "INPUT";
+      const slider = (e.target as HTMLElement).matches("input, select");
       if (e.key === "Escape") { if (full) fullscreen(false); else onClose(); }
       else if (e.key === "f" || e.key === "F") fullscreen(!full);
       else if (e.key === "m" || e.key === "M") mute(!muted);
@@ -147,10 +147,10 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
       onPointerMove={(e) => { if (e.pointerType === "mouse") wake(); }}
       onClick={(e) => {
         const touch = (e.nativeEvent as PointerEvent).pointerType === "touch";
-        const control = (e.target as HTMLElement).closest("button, input, section");
+        const control = (e.target as HTMLElement).closest("button, input, select, label, section");
         if (touch && picture && !quiet && !control) setQuiet(true); else wake();
       }}
-      onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest("button, input")) fullscreen(!full); }}>
+      onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest("button, input, select, label")) fullscreen(!full); }}>
       <header><button ref={back} type="button" onClick={onClose}>Back to channels</button></header>
       {phase === "lost" && (
         <section className="lost" role="alert">
@@ -175,6 +175,7 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
           <button type="button" aria-pressed={item.favourite} onClick={() => onFavourite(item)}>
             {item.favourite ? "Remove from favourites" : "Add to favourites"}
           </button>
+          {WEB && <Picture />}
           {height && picture && <span className="count">{height}p</span>}
           <button type="button" className="end" onClick={() => fullscreen(!full)}>{full ? "Exit full screen" : "Full screen"}</button>
         </div>
