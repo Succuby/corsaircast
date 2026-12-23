@@ -5,6 +5,7 @@
   - Source: [mpv-player/mpv](https://github.com/mpv-player/mpv), commit `af4a2cd749`. The build repository lists the sources of the libraries inside it, including FFmpeg.
 - **Channel lists**: [iptv-org](https://github.com/iptv-org), released under the Unlicense.
 - **AndroidX Media3 (ExoPlayer)**, **AndroidX Activity**, **Kotlin** and **OkHttp** in the Android app, under the Apache License 2.0.
+- **hls.js** and **dash.js**, website only, under the Apache License 2.0 and the BSD 3-Clause License.
 - **Tauri**, **React**, **SQLite** and the Rust crates in `desktop/src-tauri/Cargo.lock`, under their own permissive licenses.
 
 Channel names and logos belong to their owners.

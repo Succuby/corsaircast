@@ -166,3 +166,17 @@ button.brand { background: none; border-color: transparent; padding-left: 0; }
 .android .player > header { padding-top: calc(16px + var(--top, 0px)); padding-left: calc(16px + var(--left, 0px)); }
 .android .player > footer { padding-bottom: calc(16px + var(--bottom, 0px)); padding-left: calc(16px + var(--left, 0px)); padding-right: calc(16px + var(--right, 0px)); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* The website: the video is an element under the page. */
+.web body { background: var(--bg); }
+.web, .web body, .web #root { height: 100dvh; }
+.web #root { position: relative; z-index: 1; }
+.web video { position: fixed; inset: 0; width: 100%; height: 100%; background: #000; object-fit: contain; }
+.web a { color: var(--text); text-underline-offset: 3px; }
+.web a:hover { color: var(--red-hover); }
+.bay { font-size: 14px; font-weight: 400; white-space: nowrap; }
+.brand .bay { margin-left: 18px; }
+.apps { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; }
+.about { display: grid; gap: 10px; justify-items: center; max-width: 720px; margin: 34px auto 0; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; text-align: center; }
+/* Phones have volume keys, and iPhones ignore a page's volume. */
+@media (hover: none) { .web .volume { display: none !important; } }

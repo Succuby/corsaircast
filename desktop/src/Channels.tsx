@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { DEAD, type Item, SLOW, UNCHECKED } from "./data";
+import { APP_ONLY, DEAD, type Item, SLOW, UNCHECKED } from "./data";
 
 export function Logo({ item }: { item: Item }) {
   const [broken, setBroken] = useState(false);
@@ -15,7 +15,7 @@ export function Logo({ item }: { item: Item }) {
 
 export function StatusText({ status }: { status: number }) {
   const [kind, text] = status === SLOW ? ["slow", "Slow"] : status === DEAD ? ["off", "Offline"]
-    : status === UNCHECKED ? ["off", "Not checked"] : ["live", "Live"];
+    : status === UNCHECKED ? ["off", "Not checked"] : status === APP_ONLY ? ["off", "App only"] : ["live", "Live"];
   return <span className={`status ${kind}`}>{text}</span>;
 }
 

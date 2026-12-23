@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ANDROID, invoke, listen } from "./bridge";
-import type { Item, PlayerStatus } from "./data";
+import { ANDROID, invoke, listen, WEB } from "./bridge";
+import { APP_ONLY, type Item, type PlayerStatus } from "./data";
+import { Apps } from "./Site";
 
 /** How long a stream may stay silent before the next one is tried. */
 const TUNE_MS = 15000;
@@ -76,9 +77,9 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
           // The first reading is only a baseline: it may be left over from the last channel.
           if (last !== null && s.height) {
             moved = now;
+            setHeight(s.height);
             if (!seen) {
               seen = true;
-              setHeight(s.height);
               invoke("report", { attempt, ms: Math.round(now - started) });
               failed.delete(attempt);
               saveFailed();
@@ -136,6 +137,10 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
 
   useEffect(() => listen("back", () => { if (full) fullscreen(false); else onClose(); }), [full, fullscreen, onClose]);
 
+  // The browser can leave full screen, or refuse sound, on its own.
+  useEffect(() => listen("fullscreen", setFull), []);
+  useEffect(() => listen("muted", setMuted), []);
+
   const status = { tuning: ["slow", spare ? `Trying another stream (${spare + 1})` : "Tuning in"], live: ["live", "Live"], buffering: ["slow", "Buffering"], lost: ["off", "Offline"] }[phase];
   return (
     <div className={`player ${picture ? "" : "blank"} ${quiet && picture ? "quiet" : ""}`} onFocus={wake}
@@ -149,10 +154,10 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
       <header><button ref={back} type="button" onClick={onClose}>Back to channels</button></header>
       {phase === "lost" && (
         <section className="lost" role="alert">
-          <h2>{error ? "The player could not start" : "Signal lost"}</h2>
+          <h2>{WEB && item.status === APP_ONLY ? "This channel needs the app" : error ? "The player could not start" : "Signal lost"}</h2>
           <p>{error || `${item.name} is not sending video right now.`}</p>
-          <button type="button" className="main" onClick={() => setRetry(retry + 1)}>Try again</button>
-          {!error && similar.length > 0 && <>
+          {WEB && item.status === APP_ONLY ? <Apps /> : <button type="button" className="main" onClick={() => setRetry(retry + 1)}>Try again</button>}
+          {(!error || item.status === APP_ONLY) && similar.length > 0 && <>
             <p>Similar channels that are live:</p>
             <div className="similar">{similar.map((s) => <button key={s.key} type="button" onClick={() => onPlay(s)}>{s.name}</button>)}</div>
           </>}
@@ -164,7 +169,7 @@ export default function Player({ item, similar, volume, onVolume, onPlay, onFavo
         <div className="controls">
           <button type="button" aria-pressed={muted} onClick={() => mute(!muted)}>{muted ? "Unmute" : "Mute"}</button>
           {/* Phones have volume keys. */}
-          {!ANDROID && <label>Volume
+          {!ANDROID && <label className="volume">Volume
             <input type="range" min="0" max="100" value={volume} onChange={(e) => onVolume(Number(e.target.value))} />
           </label>}
           <button type="button" aria-pressed={item.favourite} onClick={() => onFavourite(item)}>

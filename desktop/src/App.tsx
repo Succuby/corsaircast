@@ -1,9 +1,10 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { invoke, listen } from "./bridge";
+import { invoke, listen, WEB } from "./bridge";
 import { Grid, Logo, Row, StatusText } from "./Channels";
-import { GENRES, isLive, type Item, load, type Loaded, type StatusUpdate, UNCHECKED } from "./data";
+import { APP_ONLY, GENRES, isLive, type Item, load, type Loaded, type StatusUpdate, UNCHECKED, DEAD } from "./data";
 import Languages from "./Languages";
 import Player from "./Player";
+import { Apps, Bay } from "./Site";
 
 const byOrder = (a: Item, b: Item) => a.order - b.order;
 
@@ -68,7 +69,7 @@ export default function App() {
     return want.size ? items.filter((i) => i.languages.some((l) => want.has(l))) : items;
   }, [items, chosen]);
   const visible = useMemo(
-    () => inLanguage.filter((i) => isLive(i) || (unchecked && i.status === UNCHECKED)).sort(byOrder),
+    () => inLanguage.filter((i) => isLive(i) || (unchecked && i.status <= UNCHECKED && i.status !== DEAD)).sort(byOrder),
     [inLanguage, unchecked],
   );
   const counts = useMemo(() => {
@@ -110,10 +111,22 @@ export default function App() {
     if (filtering) clear(); else invoke("leave");
   }), [playing, filtering]);
 
+  // On the website, the browser's own Back button closes the player.
+  const open = playing !== null;
+  useEffect(() => {
+    if (!WEB || !open) return;
+    history.pushState({ player: true }, "");
+    window.addEventListener("popstate", close);
+    return () => {
+      window.removeEventListener("popstate", close);
+      if (history.state?.player) history.back();
+    };
+  }, [open, close]);
+
   if (!data || !data.items.length) {
     return (
       <div className="welcome">
-        <p className="brand">CorsairCast</p>
+        <p className="brand">CorsairCast{WEB && <Bay />}</p>
         {error
           ? <div role="alert"><h1>The channel list did not load</h1><p>Check your internet connection. CorsairCast tries again every minute.</p>
               <p className="detail">{error}</p>
@@ -124,8 +137,9 @@ export default function App() {
   }
 
   const now = playing ? data.items.find((i) => i.key === playing) : undefined;
-  const total = inLanguage.length;
-  const checked = inLanguage.filter((i) => i.status !== UNCHECKED).length;
+  const appOnly = inLanguage.filter((i) => i.status === APP_ONLY).length;
+  const total = inLanguage.length - appOnly;
+  const checked = total - inLanguage.filter((i) => i.status === UNCHECKED).length;
   const live = inLanguage.filter(isLive).length;
   const list = { countries: data.countries, onPlay: play, onFavourite: favourite };
   const label = GENRES.find(([g]) => g === genre)?.[1];
@@ -135,6 +149,7 @@ export default function App() {
       <div className="browse" inert={Boolean(now)} hidden={Boolean(now)}>
         <header className="top">
           <button type="button" className="brand" onClick={clear}>CorsairCast</button>
+          {WEB && <Bay />}
           <input type="search" placeholder="Search channels, countries, languages" aria-label="Search channels"
             value={query} onChange={(e) => setQuery(e.target.value)} />
           <Languages names={data.languages} counts={counts} chosen={data.chosen} onChange={choose} />
@@ -150,12 +165,12 @@ export default function App() {
         <main ref={main}>
           <div className="check">
             <p role="status">{data.offline ? "No internet connection. Checking is paused."
-              : data.metered && checked < total ? `You are on mobile data, so checking is paused. ${live.toLocaleString()} live channels known.`
+              : data.metered && checked < total ? `${WEB ? "Checking every channel can download 0.6 GB or more, so on phones it waits for your OK." : "You are on mobile data, so checking is paused."} ${live.toLocaleString()} live channels known.`
               : checked < total ? `${live.toLocaleString()} live so far. Checked ${checked.toLocaleString()} of ${total.toLocaleString()} channels.`
               : `${live.toLocaleString()} live channels. All ${total.toLocaleString()} checked.`}</p>
-            {data.metered && checked < total && <button type="button" onClick={() => invoke("allow_mobile_data")}>Check on mobile data</button>}
+            {data.metered && checked < total && <button type="button" onClick={() => invoke("allow_mobile_data")}>{WEB ? "Start checking" : "Check on mobile data"}</button>}
             {checked < total && <progress max={total} value={checked} aria-label="Channels checked" />}
-            <label><input type="checkbox" checked={unchecked} onChange={(e) => setUnchecked(e.target.checked)} /> Show channels not checked yet</label>
+            <label><input type="checkbox" checked={unchecked} onChange={(e) => setUnchecked(e.target.checked)} /> Show channels not checked yet{WEB && " or app only"}</label>
           </div>
 
           {filtering ? (
@@ -182,12 +197,17 @@ export default function App() {
                   <Logo key={hero.key} item={hero} />
                 </section>
               )}
-              {!hero && <p className="empty">{checked < total ? data.metered ? "Connect to Wi-Fi to find live channels, or allow checking on mobile data above." : "Looking for live channels. The first ones appear in a few seconds." : "No live channels in the languages you chose."}</p>}
+              {!hero && <p className="empty">{checked < total ? data.metered ? WEB ? "Pick your languages, then press Start checking to find live channels." : "Connect to Wi-Fi to find live channels, or allow checking on mobile data above." : "Looking for live channels. The first ones appear in a few seconds." : "No live channels in the languages you chose."}</p>}
               {favourites.length > 0 && <Row title="Favourites" items={favourites} {...list} />}
               {recent.length > 0 && <Row title="Watched recently" items={recent} {...list} />}
               {GENRES.map(([g, name]) => rows.has(g) && <Row key={g} title={name} items={rows.get(g)!} onAll={() => setGenre(g)} {...list} />)}
             </>
           )}
+          {WEB && <footer className="about">
+            <p>{appOnly > 0 && `${appOnly.toLocaleString()} more channels only play in the apps, because browsers may not open their streams.`}</p>
+            <Apps />
+            <p>Channel lists come from the community-run <a href="https://github.com/iptv-org">iptv-org</a> project. This site hosts and relays no video: your browser contacts each broadcaster directly, also while checking. Some channels only play in their own country. Your choices stay in this browser.</p>
+          </footer>}
         </main>
       </div>
       {now && <Player item={now} volume={data.volume} onVolume={volume} onPlay={play} onFavourite={favourite} onClose={close}

@@ -1,5 +1,7 @@
 import { invoke } from "./bridge";
 
+/** Website only: browsers may not open it, the Windows and Android apps can. */
+export const APP_ONLY = 0;
 export const DEAD = 1;
 export const UNCHECKED = 2;
 export const SLOW = 3;
@@ -25,7 +27,7 @@ export interface Loaded {
   chosen: string[];
   volume: number;
   offline: boolean;
-  /** Android on mobile data: checking waits for the owner's OK. */
+  /** Android and phones on the website, on mobile data: checking waits for the owner's OK. */
   metered?: boolean;
 }
 export interface StatusUpdate { changed: [string, number][]; offline: boolean; metered?: boolean }

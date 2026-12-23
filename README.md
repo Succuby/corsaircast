@@ -26,6 +26,12 @@ The Windows installer is not code-signed, so Windows may warn about an unknown p
 - The phone's Back button, volume keys and full screen work as you would expect.
 - It has been tested on an Android 16 emulator, not yet on many real phones. Please open an issue if something is off on yours.
 
+### In the browser
+
+- The same interface also builds as a website. The browser does the checking and playing itself, with no server in between, so no video is relayed.
+- Browsers may not open plain-http streams on a custom port or streams that need a Referer header, so about 1,200 of 11,500 channels are marked "App only".
+- On phones, checking starts only when you press the button, because it can use a lot of data.
+
 ## What comes next
 
 1. **The Fleet:** share to phones, tablets and browsers on the same Wi-Fi with a link or QR code and a PIN, and use the Android app as the remote
@@ -42,7 +48,9 @@ You need Node.js 22, Rust (MSVC) and Windows 10 or 11.
 
 For Android you need the Android SDK (platform 36) and Java 17 or newer. Run `npm run build` in `desktop/`, then `gradlew :app:assembleDebug` in `android/`.
 
-The tests run with `cargo test` in `desktop/src-tauri/`, after one `npm run build`, and with `gradlew :app:testDebugUnitTest` in `android/`.
+For the website, run `npm run build:web` in `desktop/` and host the `dist-web` folder.
+
+The tests run with `npm test` in `desktop/`, `cargo test` in `desktop/src-tauri/`, after one `npm run build`, and with `gradlew :app:testDebugUnitTest` in `android/`.
 
 ## Where the channels come from
 

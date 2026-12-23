@@ -1,0 +1,22 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <radialGradient id="ccSky" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#16294a"/><stop offset="1" stop-color="#060d1b"/></radialGradient>
+    <linearGradient id="ccScreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3260"/><stop offset="1" stop-color="#0b1530"/></linearGradient>
+  </defs>
+  <circle cx="120" cy="125" r="104" fill="#000" opacity=".35"/>
+  <circle cx="120" cy="120" r="104" fill="url(#ccSky)"/>
+  <circle cx="120" cy="120" r="97" fill="none" stroke="#d7263d" stroke-width="3" stroke-dasharray="3 5" opacity=".6"/>
+  <g fill="none" stroke="#f0445a" stroke-width="5" stroke-linecap="round">
+    <path class="lg-cn-arc lg-cn-a1" d="M107 50A18 18 0 0 1 133 50"/>
+    <path class="lg-cn-arc lg-cn-a2" d="M96 40A33 33 0 0 1 144 40"/>
+  </g>
+  <path d="M120 88L92 60M120 88L148 60" stroke="#e8e2d0" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="92" cy="60" r="5" fill="#d7263d"/><circle cx="148" cy="60" r="5" fill="#d7263d"/>
+  <rect x="58" y="86" width="124" height="86" rx="14" fill="#a31c2f" stroke="#e8e2d0" stroke-width="3"/>
+  <rect x="68" y="96" width="84" height="66" rx="10" fill="url(#ccScreen)" stroke="#5e1326" stroke-width="3"/>
+  <path d="M99 111L129 129L99 147Z" fill="#e8e2d0"/>
+  <circle cx="167" cy="110" r="6" fill="#e8e2d0"/><circle cx="167" cy="130" r="6" fill="#e8e2d0"/>
+  <circle class="lg-blink" cx="167" cy="150" r="4" fill="#3ecf8e"/>
+  <path d="M46 172H194L180 192H60Z" fill="#46301c" stroke="#2d1e11" stroke-width="2"/>
+  <path class="lg-cn-sea" d="M40 196Q54 190 68 196T96 196T124 196T152 196T180 196T200 196" fill="none" stroke="#00e5ff" stroke-width="2.5" opacity=".5"/>
+</svg>
